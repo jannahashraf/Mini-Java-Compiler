@@ -5,7 +5,7 @@ CSCI415 - Compiler Design (Fall 2026). Team project.
 A hand-written lexer, recursive-descent parser, and semantic analyzer for a
 simplified Java-like language ("Mini Java"). The code is organized as a normal
 compiler pipeline — lexer, parser, AST, semantic — and each section is assigned
-to one of six members. See [PROJECT.md](PROJECT.md) for the assignments.
+to one of five members. See [PROJECT.md](PROJECT.md) for the assignments.
 
 > Rule: no ready-made lexer/parser libraries. Everything is written by hand.
 
@@ -27,7 +27,7 @@ inputs/valid/              Valid Mini Java programs
 inputs/invalid/            Programs with syntax errors
 tests/                     Unit, integration, structure, and pipeline tests
 docs/                      Design documentation
-PROJECT.md                 Six-member section assignments and workflow
+PROJECT.md                 Five-member section assignments and workflow
 project-specs-phase-1.pdf  Phase 1 specification
 Project Guidelines phase2.pdf  Phase 2/3 specification
 ```
@@ -40,8 +40,7 @@ Project Guidelines phase2.pdf  Phase 2/3 specification
 | 2 | Identifiers and declarations | Implement declaration grammar: `Program`, `ClassDecl`, `MemberList`, `Member`, `FieldDecl`, `MethodDecl`, `MethodName`, `ReturnType`, `Modifiers`, `Type`, `ParamList`; support Phase 1 keywords/tokens in declarations. | Provide declaration/name metadata needed for symbol table (class/field/method/parameter names, declaration positions/types/signature parts); keep identifier/keyword handling consistent. |
 | 3 | Literals and statements | Implement statement grammar: `Block`, `StmtList`, `Statement`, `IfStmt`, `WhileStmt`, `ForStmt`, `ReturnStmt`, `VarDecl`, `AssignStmt`, `ExprStmt`, `ForInit`, `ForUpdate`; resolve dangling-else (bind `else` to nearest unmatched `if`); handle missing braces/semicolons/conditions as syntax errors. | Add statement-scope hooks/AST shape needed for block scope creation and checks (if/while/for/block scopes, return/condition nodes). |
 | 4 | Operators and expressions | Implement full `Expression` structure (no left recursion): precedence/associativity for math/logical/comparison operators, unary/postfix/primary, parentheses, NUMBER/STRING/BOOLEAN literals, identifiers, array access (`[]`), method calls (`.` + args), `ArgList`; support nested/compound expressions. | Preserve expression node/type context needed for semantic checks (operator operands, call args, array index targets, literal/identifier nodes). |
-| 5 | Diagnostics, comments, and AST | Build printable parse tree showing hierarchical derivation (consumed by Phase 3); keep syntax error format (`line`, `column`, expected vs found); implement panic-mode recovery/synchronization (`;`, `}`, statement-start keywords/type keywords) so parsing continues and reports multiple errors. | Add semantic-error reporting support/AST annotation hooks; keep diagnostics clear with line/column and no crashes/cascading crashes. |
-| 6 | Semantic analysis, tests, and report | Add/maintain Phase 2 valid/invalid syntax input programs and parser/AST tests; document grammar, parsing technique, parse-tree structure, and error-recovery method. | Implement hierarchical symbol table (global/class/method/block scopes; entries: name, kind, type, scope, decl line/col, method params/return); enforce semantic rules (declaration-before-use, scope access, redeclaration/shadowing rules, method existence + `public static void main`, literal typing, type compatibility/widening, assignment compatibility, operator typing, boolean conditions, return checks, call arg count/type checks, array index/type checks); on success print success message + symbol table dump + annotated parse tree (types/semantic links); on errors report line/col and continue with error type to avoid cascading; add semantic test inputs and final Phase 2/3 report. |
+| 5 | Diagnostics, AST, semantics, tests, and report | Build printable parse tree showing hierarchical derivation (consumed by Phase 3); keep syntax error format (`line`, `column`, expected vs found); implement panic-mode recovery/synchronization (`;`, `}`, statement-start keywords/type keywords) so parsing continues and reports multiple errors; add/maintain valid/invalid syntax inputs and parser/AST tests; document grammar, parsing technique, parse-tree structure, and recovery. | Implement hierarchical symbol table (global/class/method/block scopes; entries: name, kind, type, scope, decl line/col, method params/return); enforce semantic rules (declaration-before-use, scope access, redeclaration/shadowing rules, method existence + `public static void main`, literal typing, type compatibility/widening, assignment compatibility, operator typing, boolean conditions, return checks, call arg count/type checks, array index int/type checks); on success print success message + symbol table dump + annotated parse tree (types/semantic links); on errors report line/col and continue with error type to avoid cascading; add semantic test inputs and finalize Phase 2/3 report. |
 
 Only edit files in your own section. Ask Member 1 before changing shared files.
 
@@ -116,9 +115,9 @@ python3 -m pytest -q tests
 ## Deliverables checklist
 
 - [x] Phase 1 lexer complete
-- [x] Compiler organized into stages with six member assignments
+- [x] Compiler organized into stages with five member assignments
 - [x] Single CLI wiring the full pipeline
 - [ ] Grammar methods implemented (Members 2-4)
 - [ ] Parse tree construction/printing completed (Member 5)
-- [ ] Semantic checks completed (Member 6)
-- [ ] Phase 2/3 inputs and report finalized (Member 6)
+- [ ] Semantic checks completed (Member 5)
+- [ ] Phase 2/3 inputs and report finalized (Member 5)

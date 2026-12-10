@@ -2,7 +2,7 @@
 
 The code is organized by compiler stage, not by owner. Each stage is a section
 of the project; each section has exactly one owner. Only the owner edits the
-files listed for that section, so six people can work in parallel without
+files listed for that section, so five people can work in parallel without
 colliding.
 
 ```
@@ -33,8 +33,7 @@ and a note to the whole team.
 | 2 | Identifiers and declarations | `compiler/lexer/keywords.py`, `compiler/lexer/identifiers.py`, `compiler/lexer/symbol_table.py`, `compiler/parser/declarations.py` | Keywords, identifier classification, first-occurrence table, program/class/field/method/type grammar |
 | 3 | Literals and statements | `compiler/lexer/literals.py`, `compiler/parser/statements.py` | Numbers, strings, blocks, control flow, returns, local declarations, assignments |
 | 4 | Operators and expressions | `compiler/lexer/operators.py`, `compiler/parser/expressions.py` | Longest-match operators/delimiters, precedence chain, calls, arrays, argument lists |
-| 5 | Diagnostics, comments, and AST | `compiler/errors.py`, `compiler/lexer/comments.py`, `compiler/ast/*`, `docs/*` | Comment skipping, diagnostics, parse tree nodes/printing, parser/semantic-facing docs |
-| 6 | Semantic analysis, tests, and report | `compiler/semantic/*`, `tests/*`, `inputs/*`, `REPORT.md` | Scope/symbol checks, semantic analyzer, Phase 2/3 test coverage, inputs, report |
+| 5 | Diagnostics, AST, semantics, tests, and report | `compiler/errors.py`, `compiler/lexer/comments.py`, `compiler/ast/*`, `compiler/semantic/*`, `tests/*`, `inputs/*`, `docs/*`, `REPORT.md` | Comments/diagnostics, parse tree, semantic analyzer/symbol table, tests/inputs, report/docs |
 
 ## Phase 2/3 task assignment (by requirement)
 
@@ -58,18 +57,16 @@ and a note to the whole team.
 - Phase 2: support nested/compound expressions, parentheses, literals (`NUMBER`/`STRING`/boolean), identifiers, array access (`[]`), method calls (`.`/args), and `parse_arg_list`.
 - Phase 3: preserve expression/operator/call/index node details needed for type checking.
 
-### Member 5 — Diagnostics, comments, and AST
+### Member 5 — Diagnostics, AST, semantics, tests, and report
 - Phase 2: build/print parse tree that explicitly shows hierarchical derivation (input to Phase 3).
 - Phase 2: keep syntax error reporting format with line/column and expected-vs-found.
 - Phase 2: wire panic-mode recovery using synchronizing tokens (`;`, `}`, statement-start keywords/type keywords) so parsing continues.
-- Phase 3: support semantic error formatting hooks/annotated tree output plumbing (no crashes/cascading crashes).
-
-### Member 6 — Semantic analysis, tests, and report
-- Phase 2: add valid/invalid syntax input programs and tests; document grammar, parsing technique, parse-tree structure, and recovery in report/docs.
+- Phase 2 deliverables: add valid/invalid syntax input programs and tests; document grammar, parsing technique, parse-tree structure, and recovery in report/docs.
 - Phase 3: implement hierarchical symbol table (global/class/method/block scopes; entries include name, kind, type, scope, decl line/col, method params/return type).
 - Phase 3: enforce rules: declaration-before-use, scope accessibility, redeclaration/shadowing rules, method existence and `public static void main`, literal typing, declaration/assignment compatibility (incl. int->float widening), operator typing, boolean conditions for if/while/for, return type/path rules, method call arg count/type checks, array index int/type checks.
 - Phase 3: on success emit success message + symbol-table dump per scope + annotated parse tree (types/semantic links).
-- Phase 3: report semantic errors with line/column and continue using error type to avoid cascading; add semantic test inputs and finalize Phase 2/3 report.
+- Phase 3: report semantic errors with line/column and continue using error type to avoid cascading.
+- Phase 3 deliverables: add semantic test inputs and finalize Phase 2/3 report (symbol table design, semantic rules, error detection/reporting examples).
 
 ## Section boundaries
 
@@ -79,8 +76,8 @@ and a note to the whole team.
   through `self`; no section imports another member's grammar file.
 - `Parser` combines the three grammar mixins plus `ParserBase`. Error recovery
   uses `ParserBase.synchronize()`.
-- Member 5 builds/prints the `ParseTreeNode` tree; Member 6's `compiler/semantic/analyzer.py`
-  consumes that tree. `Token.col` and `Token.column` are the same value.
+- Member 5 builds/prints the `ParseTreeNode` tree and implements semantic analysis
+  that consumes that tree. `Token.col` and `Token.column` are the same value.
 
 ## Workflow
 
