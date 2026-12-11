@@ -16,6 +16,8 @@ from compiler.tokens import TokenType
 KEYWORDS: dict[str, TokenType] = {
     "class": TokenType.CLASS,
     "public": TokenType.PUBLIC,
+    "private": TokenType.PRIVATE,
+    "protected": TokenType.PROTECTED,
     "static": TokenType.STATIC,
     "void": TokenType.VOID,
     "int": TokenType.INT,

@@ -32,17 +32,39 @@ project-specs-phase-1.pdf  Phase 1 specification
 Project Guidelines phase2.pdf  Phase 2/3 specification
 ```
 
-## Sections and owners
+## Sections and owners (Phase 2/3)
 
-| Member | Section |
-|---|---|
-| 1 | Core and integration: contracts, scanner, parser base/assembly, CLI |
-| 2 | Identifiers, keyword table, lexer symbol table, declaration grammar |
-| 3 | Literals and statement grammar |
-| 4 | Operators and expression grammar |
-| 5 | Diagnostics, comments, AST, semantic analysis, tests, report |
+| Member | Section | Assigned Phase 2 (Syntax) tasks | Assigned Phase 3 (Semantic) tasks |
+|---|---|---|---|
+| 1 | Core and integration | Keep hand-written recursive-descent pipeline stable; ensure parser consumes Phase 1 token stream, lexical errors are still reported, and parser does not crash on lexical errors; integrate parse/semantic CLI stages and exit codes. | Integrate semantic pass over Phase 2 parse tree; keep end-to-end CLI/reporting flow working; coordinate shared-contract changes. |
+| 2 | Identifiers and declarations | Implement declaration grammar: `Program`, `ClassDecl`, `MemberList`, `Member`, `FieldDecl`, `MethodDecl`, `MethodName`, `ReturnType`, `Modifiers`, `Type`, `ParamList`; support Phase 1 keywords/tokens in declarations. | Provide declaration/name metadata needed for symbol table (class/field/method/parameter names, declaration positions/types/signature parts); keep identifier/keyword handling consistent. |
+| 3 | Literals and statements | Implement statement grammar: `Block`, `StmtList`, `Statement`, `IfStmt`, `WhileStmt`, `ForStmt`, `ReturnStmt`, `VarDecl`, `AssignStmt`, `ExprStmt`, `ForInit`, `ForUpdate`; resolve dangling-else (bind `else` to nearest unmatched `if`); handle missing braces/semicolons/conditions as syntax errors. | Add statement-scope hooks/AST shape needed for block scope creation and checks (if/while/for/block scopes, return/condition nodes). |
+| 4 | Operators and expressions | Implement full `Expression` structure (no left recursion): precedence/associativity for math/logical/comparison operators, unary/postfix/primary, parentheses, NUMBER/STRING/BOOLEAN literals, identifiers, array access (`[]`), method calls (`.` + args), `ArgList`; support nested/compound expressions. | Preserve expression node/type context needed for semantic checks (operator operands, call args, array index targets, literal/identifier nodes). |
+| 5 | Diagnostics, AST, semantics, tests, and report | Build printable parse tree showing hierarchical derivation (consumed by Phase 3); keep syntax error format (`line`, `column`, expected vs found); implement panic-mode recovery/synchronization (`;`, `}`, statement-start keywords/type keywords) so parsing continues and reports multiple errors; add/maintain valid/invalid syntax inputs and parser/AST tests; document grammar, parsing technique, parse-tree structure, and recovery. | Implement hierarchical symbol table (global/class/method/block scopes; entries: name, kind, type, scope, decl line/col, method params/return); enforce semantic rules (declaration-before-use, scope access, redeclaration/shadowing rules, method existence + `public static void main`, literal typing, type compatibility/widening, assignment compatibility, operator typing, boolean conditions, return checks, call arg count/type checks, array index int/type checks); on success print success message + symbol table dump + annotated parse tree (types/semantic links); on errors report line/col and continue with error type to avoid cascading; add semantic test inputs and finalize Phase 2/3 report. |
 
 Only edit files in your own section. Ask Member 1 before changing shared files.
+
+### Phase 2/3 requirement checklist (from project PDFs)
+
+- [ ] Phase 2: parser consumes Phase 1 tokens; lexical errors still reported; parser does not crash
+- [ ] Phase 2: hand-written parser (no parser-generator libs) with chosen technique (recursive descent recommended)
+- [ ] Phase 2: build printable parse tree showing grammar derivation (used by Phase 3)
+- [ ] Phase 2: grammar covers class/members/fields/methods/blocks/if-else/while/for/return/assign/expr statements and full expressions
+- [ ] Phase 2: expression precedence/associativity, parentheses, literals, identifiers, array access, method calls
+- [ ] Phase 2: dangling-else resolved; no left recursion
+- [ ] Phase 2: syntax errors report line/column and expected-vs-found; panic-mode recovery continues parsing
+- [ ] Phase 2 deliverables: source + valid/invalid Mini Java inputs + brief report (grammar, technique, parse-tree structure, error recovery)
+- [ ] Phase 3: semantic analyzer consumes Phase 2 parse tree
+- [ ] Phase 3: hierarchical symbol table (class/method/block scopes) with required entry fields
+- [ ] Phase 3: checks for declaration-before-use, scope rules, redeclaration/shadowing, method existence/`main`
+- [ ] Phase 3: checks for literal typing, declaration/assignment compatibility, operator typing, boolean conditions, return rules, call args, array indexing
+- [ ] Phase 3: success outputs symbol table dump + annotated parse tree (types/semantic links)
+- [ ] Phase 3: semantic errors include line/column and continue (error type to avoid cascading)
+- [ ] Phase 3 deliverables: full source (Phases 1-3) + semantic test programs + brief report
+
+Phase status (current code): Phase 1 lexer/tests are complete; Phase 2/3 parser,
+AST, and semantic implementations are still stubs/placeholders, so the default
+pipeline is not fully functional yet.
 
 ## Token contract
 
@@ -95,6 +117,7 @@ python3 -m pytest -q tests
 - [x] Phase 1 lexer complete
 - [x] Compiler organized into stages with five member assignments
 - [x] Single CLI wiring the full pipeline
-- [ ] Grammar methods implemented
-- [ ] Parse tree and semantic checks completed
-- [ ] Phase 2/3 inputs and report finalized
+- [ ] Grammar methods implemented (Members 2-4)
+- [ ] Parse tree construction/printing completed (Member 5)
+- [ ] Semantic checks completed (Member 5)
+- [ ] Phase 2/3 inputs and report finalized (Member 5)
