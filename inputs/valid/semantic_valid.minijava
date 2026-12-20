@@ -1,0 +1,19 @@
+class Student {
+    public int age;
+
+    public static void main() {
+        int count = 20;
+        float grade = count;
+        int result = add(count, 5);
+        if (result >= 18) {
+            String name = "Ali";
+            {
+                char initial = 'A';
+            }
+        }
+    }
+
+    public static int add(int a, int b) {
+        return a + b;
+    }
+}

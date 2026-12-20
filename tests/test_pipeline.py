@@ -48,11 +48,14 @@ class CompilerCliTests(unittest.TestCase):
         self.assertIn("Error: invalid character '@'", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
-    def test_full_pipeline_reports_the_pending_grammar_stub(self) -> None:
+    def test_full_pipeline_prints_parse_tree_and_semantic_results(self) -> None:
         result = self.run_cli("inputs/valid/example.minijava")
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("Parser not implemented yet:", result.stderr)
-        self.assertNotIn("Traceback", result.stderr)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Program", result.stdout)
+        self.assertIn("Semantic Analysis Successful. Program is valid.", result.stdout)
+        self.assertIn("Symbol Table", result.stdout)
+        self.assertIn("type=int", result.stdout)
+        self.assertEqual(result.stderr, "")
 
     def test_missing_argument_shows_usage(self) -> None:
         result = self.run_cli()

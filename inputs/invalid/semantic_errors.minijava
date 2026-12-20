@@ -1,0 +1,9 @@
+class Student {
+    public static void main() {
+        int age = "Ali";
+        if (age) { }
+        total = 5;
+        int x = 1;
+        int x = 2;
+    }
+}

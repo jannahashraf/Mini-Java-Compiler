@@ -62,9 +62,10 @@ Only edit files in your own section. Ask Member 1 before changing shared files.
 - [ ] Phase 3: semantic errors include line/column and continue (error type to avoid cascading)
 - [ ] Phase 3 deliverables: full source (Phases 1-3) + semantic test programs + brief report
 
-Phase status (current code): Phase 1 lexer/tests are complete; Phase 2/3 parser,
-AST, and semantic implementations are still stubs/placeholders, so the default
-pipeline is not fully functional yet.
+Phase status (current code): Phase 1 lexer/tests are complete; Phase 2 parser,
+AST/parse-tree printing, and Phase 3 semantic analysis are implemented. The
+default CLI now runs the full pipeline and reports semantic errors with exit
+code 1.
 
 ## Token contract
 
@@ -118,6 +119,6 @@ python3 -m pytest -q tests
 - [x] Compiler organized into stages with five member assignments
 - [x] Single CLI wiring the full pipeline
 - [ ] Grammar methods implemented (Members 2-4)
-- [ ] Parse tree construction/printing completed (Member 5)
-- [ ] Semantic checks completed (Member 5)
-- [ ] Phase 2/3 inputs and report finalized (Member 5)
+- [x] Parse tree construction/printing completed (Member 5)
+- [x] Semantic checks completed (Member 5)
+- [x] Phase 2/3 inputs and report finalized (Member 5)

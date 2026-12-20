@@ -90,10 +90,9 @@ and a note to the whole team.
 ## Phase 2/3 status (checked against code)
 
 - Phase 1 complete: lexer/token contract/tests present.
-- Phase 2 missing: grammar methods in `compiler/parser/declarations.py`, `statements.py`, `expressions.py` are stubs; no parse-tree-producing grammar flow yet.
-- Phase 2 partial infra: syntax error type/format and `synchronize()` exist, but recovery is not wired into grammar.
-- Phase 3 missing: `compiler/semantic/analyzer.py` and `compiler/semantic/symbol_table.py` are stubs (no scopes/entries/checks/output).
-- Deliverables pending: only 1 valid + 1 invalid input; `REPORT.md` is Phase 1-only; no semantic test inputs/report sections.
+- Phase 2 implemented: recursive-descent grammar in `compiler/parser/`, printable parse tree in `compiler/ast/`, panic-mode synchronization in `compiler/parser/base.py`.
+- Phase 3 implemented: scoped symbol table, semantic checks, multiple-error reporting, symbol-table dump, and annotated parse-tree output in `compiler/semantic/`.
+- Deliverables present: valid/invalid syntax and semantic inputs in `inputs/`, `tests/test_semantic.py`, and Phase 2/3 sections in `REPORT.md`.
 
 ## Shared CLI stages
 

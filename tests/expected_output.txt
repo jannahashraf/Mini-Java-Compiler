@@ -1,42 +1,42 @@
-Lexeme: class, Token: CLASS
-Lexeme: Student, Token: IDENTIFIER
-Lexeme: {, Token: LCUR
-Lexeme: public, Token: PUBLIC
-Lexeme: static, Token: STATIC
-Lexeme: void, Token: VOID
-Lexeme: main, Token: MAIN
-Lexeme: (, Token: LPAR
-Lexeme: ), Token: RPAR
-Lexeme: {, Token: LCUR
-Lexeme: int, Token: INT
-Lexeme: age, Token: IDENTIFIER
-Lexeme: =, Token: ASSIGN
-Lexeme: 20, Token: NUMBER
-Lexeme: ;, Token: SEMICOLON
-Lexeme: float, Token: FLOAT
-Lexeme: grade, Token: IDENTIFIER
-Lexeme: =, Token: ASSIGN
-Lexeme: 85.5, Token: NUMBER
-Lexeme: ;, Token: SEMICOLON
-Lexeme: String, Token: STRING_TYPE
-Lexeme: name, Token: IDENTIFIER
-Lexeme: =, Token: ASSIGN
-Lexeme: "Ali", Token: STRING
-Lexeme: ;, Token: SEMICOLON
-Lexeme: if, Token: IF
-Lexeme: (, Token: LPAR
-Lexeme: grade, Token: IDENTIFIER
-Lexeme: >=, Token: LOGOP
-Lexeme: 50, Token: NUMBER
-Lexeme: ), Token: RPAR
-Lexeme: {, Token: LCUR
-Lexeme: grade, Token: IDENTIFIER
-Lexeme: =, Token: ASSIGN
-Lexeme: grade, Token: IDENTIFIER
-Lexeme: +, Token: MATHOP
-Lexeme: 5, Token: NUMBER
-Lexeme: ;, Token: SEMICOLON
-Lexeme: }, Token: RCUR
-Lexeme: }, Token: RCUR
-Lexeme: }, Token: RCUR
-Lexeme: , Token: EOF
+Lexeme: class, Token: CLASS, line: 1, col: 1
+Lexeme: Student, Token: IDENTIFIER, line: 1, col: 7
+Lexeme: {, Token: LCUR, line: 1, col: 15
+Lexeme: public, Token: PUBLIC, line: 2, col: 5
+Lexeme: static, Token: STATIC, line: 2, col: 12
+Lexeme: void, Token: VOID, line: 2, col: 19
+Lexeme: main, Token: MAIN, line: 2, col: 24
+Lexeme: (, Token: LPAR, line: 2, col: 28
+Lexeme: ), Token: RPAR, line: 2, col: 29
+Lexeme: {, Token: LCUR, line: 2, col: 31
+Lexeme: int, Token: INT, line: 3, col: 9
+Lexeme: age, Token: IDENTIFIER, line: 3, col: 13
+Lexeme: =, Token: ASSIGN, line: 3, col: 17
+Lexeme: 20, Token: NUMBER, line: 3, col: 19
+Lexeme: ;, Token: SEMICOLON, line: 3, col: 21
+Lexeme: float, Token: FLOAT, line: 4, col: 9
+Lexeme: grade, Token: IDENTIFIER, line: 4, col: 15
+Lexeme: =, Token: ASSIGN, line: 4, col: 21
+Lexeme: 85.5, Token: NUMBER, line: 4, col: 23
+Lexeme: ;, Token: SEMICOLON, line: 4, col: 27
+Lexeme: String, Token: STRING_TYPE, line: 5, col: 9
+Lexeme: name, Token: IDENTIFIER, line: 5, col: 16
+Lexeme: =, Token: ASSIGN, line: 5, col: 21
+Lexeme: "Ali", Token: STRING, line: 5, col: 23
+Lexeme: ;, Token: SEMICOLON, line: 5, col: 28
+Lexeme: if, Token: IF, line: 7, col: 9
+Lexeme: (, Token: LPAR, line: 7, col: 12
+Lexeme: grade, Token: IDENTIFIER, line: 7, col: 13
+Lexeme: >=, Token: LOGOP, line: 7, col: 19
+Lexeme: 50, Token: NUMBER, line: 7, col: 22
+Lexeme: ), Token: RPAR, line: 7, col: 24
+Lexeme: {, Token: LCUR, line: 7, col: 26
+Lexeme: grade, Token: IDENTIFIER, line: 8, col: 13
+Lexeme: =, Token: ASSIGN, line: 8, col: 19
+Lexeme: grade, Token: IDENTIFIER, line: 8, col: 21
+Lexeme: +, Token: MATHOP, line: 8, col: 27
+Lexeme: 5, Token: NUMBER, line: 8, col: 29
+Lexeme: ;, Token: SEMICOLON, line: 8, col: 30
+Lexeme: }, Token: RCUR, line: 9, col: 9
+Lexeme: }, Token: RCUR, line: 10, col: 5
+Lexeme: }, Token: RCUR, line: 11, col: 1
+Lexeme: , Token: EOF, line: 12, col: 1

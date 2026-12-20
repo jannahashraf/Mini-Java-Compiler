@@ -43,3 +43,13 @@ class MiniJavaSyntaxError(MiniJavaError):
 class SemanticError(MiniJavaError):
     def __str__(self):
         return f"Semantic Error: {self.message} at line {self.line}, column {self.column}"
+
+
+class SemanticErrorGroup(MiniJavaError):
+    def __init__(self, errors):
+        self.errors = list(errors)
+        first = self.errors[0]
+        super().__init__(f"{len(self.errors)} semantic error(s)", first.line, first.column)
+
+    def __str__(self):
+        return "\n".join(str(error) for error in self.errors)

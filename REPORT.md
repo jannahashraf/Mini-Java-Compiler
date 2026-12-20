@@ -88,3 +88,77 @@ Digit-started invalid identifiers such as `1name` and `2_name` are rejected in
 Run `python3 -m unittest discover -s tests -v` for the unit/CLI checks and
 `python3 -m unittest discover -s tests/integration -v` for whole-lexer
 acceptance. No ready-made lexer/parser library is used.
+
+## Phase 2 — Syntax analysis
+
+### Grammar and parsing technique
+
+The parser is hand-written recursive descent. Each grammar rule is a method on a
+mixin, and `Parser` assembles the declaration, statement, and expression mixins
+with `ParserBase`. Tokens come directly from the Phase 1 lexer; `ERROR` tokens
+are filtered only after the lexer has reported them, so lexical errors never
+crash the parser. Parse rules call `self.current`, `self.match`,
+`self.expect`, and `self.error`, so diagnostics share one token position
+contract.
+
+The grammar covers:
+
+- `Program -> ClassDecl*`
+- `ClassDecl -> 'class' IDENTIFIER '{' MemberList '}'`
+- `Member -> FieldDecl | MethodDecl`
+- `FieldDecl -> Modifiers Type IDENTIFIER ('=' Expression)? ';'`
+- `MethodDecl -> Modifiers ReturnType MethodName '(' ParamList ')' Block`
+- `Statement -> Block | IfStmt | WhileStmt | ForStmt | ReturnStmt | VarDecl | AssignStmt | ExprStmt`
+- `IfStmt -> 'if' '(' Expression ')' Statement ('else' Statement)?`
+- `Expression` is layered through equality, relational, additive,
+  multiplicative, unary, postfix, and primary rules, so it is not left
+  recursive and has explicit precedence/associativity.
+
+Dangling `else` is resolved by consuming it inside the innermost `parse_if_stmt`
+call. Arrays are postfix `IndexAccess`; calls are postfix `Call` with an
+`ArgList`; member access is postfix `MemberAccess`.
+
+### Parse tree and error recovery
+
+Every rule builds a `ParseTreeNode` with a grammar-symbol name, an optional
+token, and children. The tree is printed as an indented derivation tree by
+`compiler/ast/printer.py`. Phase 3 consumes this same tree and annotates nodes
+with inferred types and symbol-table links.
+
+Syntax errors are raised as `MiniJavaSyntaxError` with the token's line and
+column and an expected-versus-found message. `ParserBase.synchronize()` skips
+tokens until a synchronizing token (`;`, `}`, statement-start keywords, type
+keywords, or `EOF`) so later statements can still be parsed and reported.
+
+## Phase 3 — Semantic analysis
+
+### Symbol table
+
+`compiler/semantic/symbol_table.py` implements a hierarchical scoped symbol
+table. `Scope` objects form a parent chain for global, class, method, and block
+scopes. Each `SymbolEntry` stores name, kind, data type, scope, declaration
+line/column, and, for methods, parameter types and return type. Method entries
+also store modifiers so `public static void main` can be verified. Declaration
+keys include method signatures, so overloaded method names are allowed while
+same-signature redeclarations are rejected.
+
+`dump()` prints every scope and its entries for the required symbol-table dump.
+
+### Checks and diagnostics
+
+`SemanticAnalyzer` performs a declaration pass before analyzing method bodies,
+so methods may be called before their declaration appears in the source. It
+checks declaration-before-use, block scope access, same-scope redeclaration,
+field shadowing rules, method existence and the entry point, literal typing,
+int-to-float widening, assignment compatibility, operator operand types,
+boolean conditions, return type/path consistency, method argument count/types,
+and array index/type rules.
+
+Multiple errors are accumulated in `SemanticErrorGroup` and printed with line
+and column after the pass finishes. A failed expression is annotated with the
+special `error` type, so one bad expression does not cascade into many false
+errors. On success the analyzer prints a success message, the symbol-table
+dump, and the annotated parse tree. Member 5 semantic input fixtures live in
+`inputs/valid/semantic_valid.minijava` and
+`inputs/invalid/semantic_errors.minijava`; `tests/test_semantic.py` covers the
+scopes, entries, annotations, and representative error rules.

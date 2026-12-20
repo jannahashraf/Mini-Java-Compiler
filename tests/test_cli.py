@@ -24,13 +24,13 @@ class CommentCliTests(unittest.TestCase):
     def test_comment_only_input_succeeds(self) -> None:
         result = self.run_cli("--tokens", "tests/comments_only.mj")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout, "Lexeme: , Token: EOF\n")
+        self.assertEqual(result.stdout, "Lexeme: , Token: EOF, line: 7, col: 1\n")
         self.assertEqual(result.stderr, "")
 
     def test_unclosed_comment_fails_with_separate_diagnostic(self) -> None:
         result = self.run_cli("--tokens", "tests/fixtures/errors/unclosed_comment.mj")
         self.assertEqual(result.returncode, 1)
-        self.assertEqual(result.stdout, "Lexeme: , Token: EOF\n")
+        self.assertEqual(result.stdout, "Lexeme: , Token: EOF, line: 2, col: 1\n")
         self.assertEqual(
             result.stderr,
             "Error: unclosed comment starting at line 1, column 1.\n",
