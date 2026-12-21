@@ -28,7 +28,7 @@ def main(argv=None) -> int:
     try:
         with open(path, "r", encoding="utf-8") as handle:
             source = handle.read()
-    except OSError as exc:
+    except (OSError, UnicodeDecodeError) as exc:
         print(f"Error: cannot read '{path}': {exc}", file=sys.stderr)
         return 2
 
@@ -44,7 +44,7 @@ def main(argv=None) -> int:
 
     parser = Parser(tokens)
     try:
-        tree = parser.parse_program()
+        tree, diagnostics = parser.parse_with_diagnostics()
     except MiniJavaError as exc:
         print(exc, file=sys.stderr)
         return 1
@@ -52,6 +52,12 @@ def main(argv=None) -> int:
         print(f"Parser not implemented yet: {exc}", file=sys.stderr)
         return 1
 
+    if diagnostics:
+        for error in diagnostics:
+            print(error, file=sys.stderr)
+        return 1
+
+    print("Syntax Analysis Successful.")
     print_tree(tree)
     if stage == "parse":
         return 0
