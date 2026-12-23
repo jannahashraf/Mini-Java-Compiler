@@ -25,6 +25,7 @@ class ParserBase:
     def __init__(self, tokens):
         self.tokens = list(tokens)
         self.position = 0
+        self.errors = []
 
     @property
     def current(self):
@@ -64,11 +65,24 @@ class ParserBase:
     def error(self, message):
         raise MiniJavaSyntaxError(message, self.current.line, self.current.column)
 
+    def record_error(self, exc):
+        self.errors.append(exc)
+        return exc
+
+    def recover(self):
+        if self.is_at_end():
+            return
+        if self.current.type is TokenType.SEMICOLON:
+            self.advance()
+            return
+        if self.current.type in SYNCHRONIZING_TYPES:
+            return
+        self.synchronize()
+
     def synchronize(self):
-        self.advance()
         while not self.is_at_end():
-            if self.previous.type in SYNCHRONIZING_TYPES:
-                return
             if self.current.type in SYNCHRONIZING_TYPES:
                 return
             self.advance()
+            if self.previous.type in SYNCHRONIZING_TYPES:
+                return

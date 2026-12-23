@@ -46,26 +46,27 @@ Only edit files in your own section. Ask Member 1 before changing shared files.
 
 ### Phase 2/3 requirement checklist (from project PDFs)
 
-- [ ] Phase 2: parser consumes Phase 1 tokens; lexical errors still reported; parser does not crash
-- [ ] Phase 2: hand-written parser (no parser-generator libs) with chosen technique (recursive descent recommended)
-- [ ] Phase 2: build printable parse tree showing grammar derivation (used by Phase 3)
-- [ ] Phase 2: grammar covers class/members/fields/methods/blocks/if-else/while/for/return/assign/expr statements and full expressions
-- [ ] Phase 2: expression precedence/associativity, parentheses, literals, identifiers, array access, method calls
-- [ ] Phase 2: dangling-else resolved; no left recursion
-- [ ] Phase 2: syntax errors report line/column and expected-vs-found; panic-mode recovery continues parsing
-- [ ] Phase 2 deliverables: source + valid/invalid Mini Java inputs + brief report (grammar, technique, parse-tree structure, error recovery)
-- [ ] Phase 3: semantic analyzer consumes Phase 2 parse tree
-- [ ] Phase 3: hierarchical symbol table (class/method/block scopes) with required entry fields
-- [ ] Phase 3: checks for declaration-before-use, scope rules, redeclaration/shadowing, method existence/`main`
-- [ ] Phase 3: checks for literal typing, declaration/assignment compatibility, operator typing, boolean conditions, return rules, call args, array indexing
-- [ ] Phase 3: success outputs symbol table dump + annotated parse tree (types/semantic links)
-- [ ] Phase 3: semantic errors include line/column and continue (error type to avoid cascading)
-- [ ] Phase 3 deliverables: full source (Phases 1-3) + semantic test programs + brief report
+- [x] Phase 2: parser consumes Phase 1 tokens; lexical errors still reported; parser does not crash
+- [x] Phase 2: hand-written parser (no parser-generator libs) with chosen technique (recursive descent recommended)
+- [x] Phase 2: build printable parse tree showing grammar derivation (used by Phase 3)
+- [x] Phase 2: grammar covers class/members/fields/methods/blocks/if-else/while/for/return/assign/expr statements and full expressions
+- [x] Phase 2: expression precedence/associativity, parentheses, literals, identifiers, array access, method calls
+- [x] Phase 2: dangling-else resolved; no left recursion
+- [x] Phase 2: syntax errors report line/column and expected-vs-found; panic-mode recovery continues parsing
+- [x] Phase 2 deliverables: source + valid/invalid Mini Java inputs + brief report (grammar, technique, parse-tree structure, error recovery)
+- [x] Phase 3: semantic analyzer consumes Phase 2 parse tree
+- [x] Phase 3: hierarchical symbol table (class/method/block scopes) with required entry fields
+- [x] Phase 3: checks for declaration-before-use, scope rules, redeclaration/shadowing, method existence/`main`
+- [x] Phase 3: checks for literal typing, declaration/assignment compatibility, operator typing, boolean conditions, return rules, call args, array indexing
+- [x] Phase 3: success outputs symbol table dump + annotated parse tree (types/semantic links)
+- [x] Phase 3: semantic errors include line/column and continue (error type to avoid cascading)
+- [x] Phase 3 deliverables: full source (Phases 1-3) + semantic test programs + brief report
 
-Phase status (current code): Phase 1 lexer/tests are complete; Phase 2 parser,
-AST/parse-tree printing, and Phase 3 semantic analysis are implemented. The
-default CLI now runs the full pipeline and reports semantic errors with exit
-code 1.
+Phase status (current code): Phase 1-3 are implemented. Panic-mode recovery in
+`parse_program`, `parse_member_list`, and `parse_stmt_list` collects multiple
+syntax errors, and the default CLI runs the full pipeline and reports syntax
+or semantic errors with exit code 1. Semantic analysis supports widening from
+`int` to `float` and optional String concatenation with `+`.
 
 ## Token contract
 
@@ -86,8 +87,8 @@ each other through `self`, so no section imports another member's grammar file.
 
 ## Phase 2/3 rules to keep
 
-- Syntax errors read `Syntax Error: Expected ';' at line 5, column 12, but found '}'`.
-- `ParserBase.synchronize()` stops at `;`, `}`, statement-start keywords, or `EOF`.
+- Syntax errors read `Syntax Error: Expected ';' but found 'if' at line 4, column 9`.
+- `ParserBase.synchronize()` stops at `;`, `}`, statement-start keywords, type keywords, or `EOF`; parse loops catch `MiniJavaSyntaxError`, record errors, synchronize, and continue.
 - `if/else` binds to the nearest unmatched `if`; expression rules must not be left-recursive.
 - Semantic analysis consumes the `ParseTreeNode` tree built in `compiler/ast/`.
 - Lexical errors are reported without crashing the parser.
@@ -101,8 +102,8 @@ python3 main.py inputs/valid/example.minijava
 ```
 
 `--tokens` runs the lexer only; `--parse` stops after printing the parse tree.
-The default pipeline reports the pending grammar stub on stderr and exits 1
-until Member 2 implements `parse_program()`. Usage/read errors exit 2, and
+The default pipeline prints the success message, symbol-table dump, and
+annotated parse tree on success. Usage/read errors exit 2, and
 lexical/syntax/semantic errors exit 1.
 
 ## Tests
@@ -118,7 +119,7 @@ python3 -m pytest -q tests
 - [x] Phase 1 lexer complete
 - [x] Compiler organized into stages with five member assignments
 - [x] Single CLI wiring the full pipeline
-- [ ] Grammar methods implemented (Members 2-4)
+- [x] Grammar methods implemented (Members 2-4)
 - [x] Parse tree construction/printing completed (Member 5)
 - [x] Semantic checks completed (Member 5)
 - [x] Phase 2/3 inputs and report finalized (Member 5)

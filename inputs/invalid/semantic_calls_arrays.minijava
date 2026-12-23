@@ -1,0 +1,14 @@
+class Student {
+    public static void main() {
+        int result = add(1);
+        missing(2);
+        int[] values;
+        values[1.5] = 2;
+        int x = 1;
+        x[0] = 3;
+    }
+
+    public static int add(int a, int b) {
+        return a + b;
+    }
+}

@@ -40,6 +40,7 @@ Design notes
 from __future__ import annotations
 
 from compiler.ast.nodes import ParseTreeNode
+from compiler.errors import MiniJavaSyntaxError
 from compiler.tokens import TokenType
 
 # Type tokens that can start a local variable declaration. Kept local so this
@@ -70,7 +71,11 @@ class StatementParserMixin:
         """StmtList -> Statement StmtList | epsilon"""
         node = ParseTreeNode("StmtList")
         while not self.check(TokenType.RCUR) and not self.is_at_end():
-            node.add(self.parse_statement())
+            try:
+                node.add(self.parse_statement())
+            except MiniJavaSyntaxError as exc:
+                self.record_error(exc)
+                self.recover()
         return node
 
     # ------------------------------------------------------------------

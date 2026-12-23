@@ -556,18 +556,17 @@ class SemanticAnalyzer:
             if self._looks_like_expression(child):
                 index = child
                 break
+        invalid_index = False
         if index is not None:
             index_type = self._analyze_expression(index)
-            if index_type not in NUMERIC_TYPES and index_type != ERROR_TYPE:
+            if index_type != "int" and index_type != ERROR_TYPE:
                 self._error(
                     f"Array index must be int, found '{index_type}'",
                     *self._position_from_node(index),
                 )
-            elif index_type == "float":
-                self._error(
-                    "Array index must be int, found 'float'",
-                    *self._position_from_node(index),
-                )
+                invalid_index = True
+        if invalid_index or base_type == ERROR_TYPE:
+            return ERROR_TYPE
         if not base_type.endswith("[]"):
             if base_type != ERROR_TYPE:
                 self._error(
@@ -803,16 +802,37 @@ class SemanticAnalyzer:
             return True
         if symbol in ("ifstmt", "if", "ifstatement"):
             then_branch, else_branch = self._if_branches(node)
-            return then_branch is not None and else_branch is not None and (
-                self._always_returns(then_branch) and self._always_returns(else_branch)
-            )
+            if then_branch is None:
+                return False
+            if else_branch is not None:
+                return self._always_returns(then_branch) and self._always_returns(else_branch)
+            condition = self._if_condition(node)
+            return self._is_literal_true(condition) and self._always_returns(then_branch)
         children = [
             child for child in node.children
             if self._is_statement(child) or self._is_declaration(child)
         ]
-        if not children:
+        return any(self._always_returns(child) for child in children)
+
+    def _if_condition(self, node):
+        return self._first_expression(node, skip_symbols=("elsebranch", "elsestmt", "elsestatement"))
+
+    def _is_literal_true(self, node):
+        if node is None:
             return False
-        return self._always_returns(children[-1])
+        token = node.token
+        if token is not None:
+            if token.type is TokenType.TRUE:
+                return True
+            if token.type is TokenType.BOOLEAN_LITERAL and token.lexeme == "true":
+                return True
+        symbol = self._symbol(node)
+        if "unary" in symbol and node.children:
+            child = node.children[0]
+            child_token = child.token
+            if child_token is not None and child_token.type in (TokenType.FALSE, TokenType.BOOLEAN_LITERAL):
+                return bool(node.token and node.token.lexeme in ("!", "not")) and child_token.lexeme == "false"
+        return False
 
     def _if_branches(self, node):
         then_branch = None
@@ -837,8 +857,12 @@ class SemanticAnalyzer:
                 else_branch = child
         return then_branch, else_branch
 
-    def _first_expression(self, node, skip=None):
-        ignored_symbols = {"assign", "semicolon", "lpar", "rpar", "lcure", "rcur", "lcur", "rcur"}
+    def _first_expression(self, node, skip=None, skip_symbols=()):
+        ignored_symbols = {
+            "assign", "semicolon", "lpar", "rpar", "lcure", "rcur", "lcur", "rcur",
+            "forinit", "forupdate", "block", "stmtlist", "statementlist", "statement", "stmt",
+            "elsebranch", "elsestmt", "elsestatement",
+        } | set(skip_symbols)
         for child in node.children:
             if child is skip or self._symbol(child) in ignored_symbols:
                 continue
@@ -855,6 +879,8 @@ class SemanticAnalyzer:
 
     def _looks_like_expression(self, node):
         symbol = self._symbol(node)
+        if any(part in symbol for part in ("forinit", "forupdate", "block", "stmt", "decl")):
+            return False
         if any(part in symbol for part in ("expression", "expr", "condition", "initializer", "assign")):
             return True
         if self._identifier_from_node(node)[0]:

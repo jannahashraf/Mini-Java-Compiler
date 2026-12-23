@@ -52,8 +52,8 @@ def main(argv=None) -> int:
         print(f"Parser not implemented yet: {exc}", file=sys.stderr)
         return 1
 
-    print_tree(tree)
     if stage == "parse":
+        print_tree(tree)
         return 0
 
     analyzer = SemanticAnalyzer()

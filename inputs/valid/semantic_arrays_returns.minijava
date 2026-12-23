@@ -1,0 +1,32 @@
+class Student {
+    public int age;
+
+    public static void main() {
+        int age = 20;
+        float grade = 85;
+        int[] values;
+        values[0] = age;
+        if (grade >= 50) {
+            String name = "Ali";
+            {
+                char initial = 'A';
+            }
+        }
+    }
+
+    public static int add(int a, int b) {
+        return a + b;
+    }
+
+    public static int pick(boolean flag) {
+        if (flag) {
+            return 1;
+        } else {
+            return 2;
+        }
+    }
+
+    public static float widen(int value) {
+        return value;
+    }
+}

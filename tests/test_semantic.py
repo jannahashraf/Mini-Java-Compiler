@@ -138,6 +138,48 @@ class Student {
             any("Array index must be int" in str(error) for error in caught.exception.errors)
         )
 
+    def test_string_concatenation_and_definite_return_paths(self):
+        source = """
+class Student {
+    public static void main() {
+        String message = "Hello " + "world";
+        if (true) {
+            int unreachable = 1;
+        }
+    }
+    public static int always() {
+        if (true) {
+            return 1;
+        }
+    }
+}
+"""
+        analyzer, _, result = analyze(source)
+        self.assertTrue(result)
+        self.assertEqual(find_entry(analyzer, "message").data_type, "String")
+
+    def test_missing_return_without_else_is_reported(self):
+        source = """
+class Student {
+    public static void main() {
+        int value = choose(true);
+    }
+    public static int choose(boolean flag) {
+        if (flag) {
+            return 1;
+        }
+    }
+}
+"""
+        with self.assertRaises(SemanticErrorGroup) as caught:
+            analyze(source)
+        self.assertTrue(
+            any(
+                "must return a value on all paths" in str(error)
+                for error in caught.exception.errors
+            )
+        )
+
     def test_symbol_entry_has_required_fields(self):
         entry = SymbolEntry(
             name="age",
