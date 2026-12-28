@@ -81,7 +81,7 @@ and a note to the whole team.
 
 ## Workflow
 
-1. Work on your own section only; every grammar rule is a stub in your own file.
+1. Work on your own section only; keep the shared token/AST contracts stable.
 2. Branch from `main`, implement your section, add tests under `tests/`, open a PR.
 3. Keep `python3 -m pytest -q tests` green before merging.
 4. Run the whole pipeline with `python3 main.py inputs/valid/example.minijava`.
@@ -90,9 +90,9 @@ and a note to the whole team.
 ## Phase 2/3 status (checked against code)
 
 - Phase 1 complete: lexer/token contract/tests present.
-- Phase 2 implemented: recursive-descent grammar in `compiler/parser/`, printable parse tree in `compiler/ast/`, panic-mode synchronization in `compiler/parser/base.py`.
-- Phase 3 implemented: scoped symbol table, semantic checks, multiple-error reporting, symbol-table dump, and annotated parse-tree output in `compiler/semantic/`.
-- Deliverables present: valid/invalid syntax and semantic inputs in `inputs/`, `tests/test_semantic.py`, and Phase 2/3 sections in `REPORT.md`.
+- Phase 2 implemented: recursive-descent grammar in `compiler/parser/`, printable parse tree in `compiler/ast/`, and wired panic-mode recovery (`ParserBase.synchronize()` called from `parse_program`, `parse_member_list`, `parse_stmt_list`) that reports multiple syntax errors.
+- Phase 3 implemented: scoped symbol table, semantic checks, multiple-error reporting, symbol-table dump, and annotated parse-tree output in `compiler/semantic/`; supports `int`->`float` widening and optional `+` String concatenation.
+- Deliverables present: valid/invalid syntax and semantic inputs in `inputs/`, `tests/test_semantic.py`, `tests/test_syntax.py`, CLI recovery tests, and Phase 2/3 sections in `REPORT.md`.
 
 ## Shared CLI stages
 
@@ -100,7 +100,7 @@ and a note to the whole team.
 |---|---|
 | `python3 main.py --tokens <file>` | lexer only |
 | `python3 main.py --parse <file>` | lexer + parser + tree print |
-| `python3 main.py <file>` | lexer + parser + tree print + semantic analysis |
+| `python3 main.py <file>` | lexer + parser + semantic analysis + annotated tree print |
 
 Exit codes: `2` for usage/read errors, `1` for lexical/syntax/semantic errors,
 `0` on success.

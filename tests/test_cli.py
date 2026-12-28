@@ -36,6 +36,22 @@ class CommentCliTests(unittest.TestCase):
             "Error: unclosed comment starting at line 1, column 1.\n",
         )
 
+    def test_panic_mode_reports_multiple_syntax_errors(self) -> None:
+        result = self.run_cli("--parse", "inputs/invalid/multiple_syntax_errors.minijava")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(
+            result.stderr,
+            "Syntax Error: Expected ';' but found 'if' at line 4, column 9\n"
+            "Syntax Error: Expected ';' but found '}' at line 6, column 9\n",
+        )
+
+    def test_full_pipeline_prints_single_annotated_tree(self) -> None:
+        result = self.run_cli("inputs/valid/example.minijava")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Semantic Analysis Successful. Program is valid.", result.stdout)
+        self.assertEqual(result.stdout.splitlines().count("Program"), 1)
+
     def test_missing_argument_shows_usage(self) -> None:
         result = self.run_cli()
         self.assertEqual(result.returncode, 2)

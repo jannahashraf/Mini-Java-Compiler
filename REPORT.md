@@ -63,7 +63,7 @@ this same interface, including `1name`/`2_name` invalid identifiers.
 
 ## Testing, challenges and solutions
 
-The unit/CLI suite contains 18 passing tests using Python's standard-library
+The unit/CLI suite contains 35 passing tests using Python's standard-library
 `unittest`, the real character reader and the CLI. It covers empty/adjacent
 comments, LF/CRLF input, incomplete delimiters, EOF boundaries, non-nested
 blocks, opening-position diagnostics and a large multi-line block. Reporter
@@ -126,9 +126,14 @@ token, and children. The tree is printed as an indented derivation tree by
 with inferred types and symbol-table links.
 
 Syntax errors are raised as `MiniJavaSyntaxError` with the token's line and
-column and an expected-versus-found message. `ParserBase.synchronize()` skips
-tokens until a synchronizing token (`;`, `}`, statement-start keywords, type
-keywords, or `EOF`) so later statements can still be parsed and reported.
+column and an expected-versus-found message. Panic-mode recovery is wired into
+`parse_program`, `parse_member_list`, and `parse_stmt_list`: each loop catches
+`MiniJavaSyntaxError`, records the diagnostic, calls `ParserBase.synchronize()`
+to skip tokens until a synchronizing token (`;`, `}`, statement-start keywords,
+type keywords, or `EOF`), and continues parsing. At the end of `parse_program`,
+collected errors are raised as `SyntaxErrorGroup` so the CLI prints all syntax
+errors and exits `1`. For example, `inputs/invalid/multiple_syntax_errors.minijava`
+reports two missing-semicolon errors with their exact line/column positions.
 
 ## Phase 3 — Semantic analysis
 
@@ -150,15 +155,24 @@ same-signature redeclarations are rejected.
 so methods may be called before their declaration appears in the source. It
 checks declaration-before-use, block scope access, same-scope redeclaration,
 field shadowing rules, method existence and the entry point, literal typing,
-int-to-float widening, assignment compatibility, operator operand types,
-boolean conditions, return type/path consistency, method argument count/types,
-and array index/type rules.
+int-to-float widening, optional `+` String concatenation, assignment
+compatibility, operator operand types, boolean conditions, return type/path
+consistency (if/else, `if (true)`, and definite returns), method argument
+count/types, and array index/type rules.
 
 Multiple errors are accumulated in `SemanticErrorGroup` and printed with line
 and column after the pass finishes. A failed expression is annotated with the
 special `error` type, so one bad expression does not cascade into many false
 errors. On success the analyzer prints a success message, the symbol-table
-dump, and the annotated parse tree. Member 5 semantic input fixtures live in
-`inputs/valid/semantic_valid.minijava` and
-`inputs/invalid/semantic_errors.minijava`; `tests/test_semantic.py` covers the
-scopes, entries, annotations, and representative error rules.
+dump, and the annotated parse tree. Member 5 input fixtures cover every
+semantic rule: valid programs in `inputs/valid/semantic_valid.minijava` and
+`inputs/valid/semantic_arrays_returns.minijava`; invalid programs in
+`inputs/invalid/semantic_errors.minijava`,
+`inputs/invalid/semantic_scope_redecl.minijava`,
+`inputs/invalid/semantic_types_operators.minijava`,
+`inputs/invalid/semantic_calls_arrays.minijava`, and
+`inputs/invalid/semantic_missing_main.minijava`. Syntax recovery is exercised by
+`inputs/invalid/multiple_syntax_errors.minijava`,
+`tests/test_syntax.py`, and `tests/test_cli.py`; `tests/test_semantic.py` covers
+scopes, entries, annotations, return paths, String concatenation, and
+representative error rules.

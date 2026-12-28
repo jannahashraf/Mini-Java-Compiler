@@ -1,0 +1,28 @@
+class Student {
+    public static void main() {
+        {
+            int y = 3;
+        }
+        y = 4;
+        for (int i = 0; i < 3; i = i + 1) {
+            int inner = i;
+        }
+        i = 5;
+    }
+
+    public static int shadow(int p) {
+        int p = 1;
+        return p;
+    }
+
+    public static int duplicate(int a) {
+        return a;
+    }
+
+    public static int duplicate(int a) {
+        return a + 1;
+    }
+}
+
+class Student {
+}

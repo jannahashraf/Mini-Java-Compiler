@@ -1,4 +1,5 @@
 from compiler.ast.nodes import ParseTreeNode
+from compiler.errors import MiniJavaSyntaxError, SyntaxErrorGroup
 from compiler.tokens import TokenType
 
 
@@ -18,17 +19,41 @@ TYPE_TOKENS = {
     TokenType.STRING_TYPE,
 }
 
+MEMBER_STARTS = MODIFIER_TOKENS | TYPE_TOKENS | {TokenType.VOID}
+
 
 class DeclarationParserMixin:
     def parse_program(self):
         """Program -> ClassDecl | ClassDecl Program"""
         node = ParseTreeNode("Program")
         if not self.check(TokenType.CLASS):
-            self.error(f"Expected 'class' but found '{self.current.lexeme}'")
-        while self.check(TokenType.CLASS):
-            node.add(self.parse_class_decl())
-        if not self.is_at_end():
-            self.error(f"Unexpected token '{self.current.lexeme}' after class declaration")
+            self.record_error(
+                MiniJavaSyntaxError(
+                    f"Expected 'class' but found '{self.current.lexeme}'",
+                    self.current.line,
+                    self.current.col,
+                )
+            )
+            while not self.is_at_end() and not self.check(TokenType.CLASS):
+                self.advance()
+        while not self.is_at_end():
+            if self.check(TokenType.CLASS):
+                try:
+                    node.add(self.parse_class_decl())
+                except MiniJavaSyntaxError as exc:
+                    self.record_error(exc)
+                    self.recover()
+                continue
+            self.record_error(
+                MiniJavaSyntaxError(
+                    f"Unexpected token '{self.current.lexeme}' after class declaration",
+                    self.current.line,
+                    self.current.col,
+                )
+            )
+            self.advance()
+        if self.errors:
+            raise SyntaxErrorGroup(self.errors)
         return node
 
     def parse_class_decl(self):
@@ -44,8 +69,23 @@ class DeclarationParserMixin:
     def parse_member_list(self):
         """MemberList -> Member MemberList | epsilon"""
         node = ParseTreeNode("MemberList")
-        while self._is_member_start():
-            node.add(self.parse_member())
+        while not self.check(TokenType.RCUR) and not self.is_at_end():
+            if not self._is_member_start():
+                self.record_error(
+                    MiniJavaSyntaxError(
+                        f"Expected member declaration but found '{self.current.lexeme}'",
+                        self.current.line,
+                        self.current.col,
+                    )
+                )
+                self.advance()
+                continue
+            start = self.position
+            try:
+                node.add(self.parse_member())
+            except MiniJavaSyntaxError as exc:
+                self.record_error(exc)
+                self.recover(start, MEMBER_STARTS)
         return node
 
     def parse_member(self):
@@ -147,11 +187,7 @@ class DeclarationParserMixin:
         return node
 
     def _is_member_start(self):
-        return (
-            self.current.type in MODIFIER_TOKENS
-            or self.current.type in TYPE_TOKENS
-            or self.check(TokenType.VOID)
-        )
+        return self.current.type in MEMBER_STARTS
 
     def _is_type_start(self):
         return self.current.type in TYPE_TOKENS

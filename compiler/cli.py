@@ -44,7 +44,7 @@ def main(argv=None) -> int:
 
     parser = Parser(tokens)
     try:
-        tree, diagnostics = parser.parse_with_diagnostics()
+        tree = parser.parse_program()
     except MiniJavaError as exc:
         print(exc, file=sys.stderr)
         return 1
@@ -52,14 +52,9 @@ def main(argv=None) -> int:
         print(f"Parser not implemented yet: {exc}", file=sys.stderr)
         return 1
 
-    if diagnostics:
-        for error in diagnostics:
-            print(error, file=sys.stderr)
-        return 1
-
-    print("Syntax Analysis Successful.")
-    print_tree(tree)
     if stage == "parse":
+        print("Syntax Analysis Successful.")
+        print_tree(tree)
         return 0
 
     analyzer = SemanticAnalyzer()

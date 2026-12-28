@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from compiler.errors import MiniJavaSyntaxError
+from compiler.errors import SyntaxErrorGroup
 from compiler.lexer.scanner import Lexer
 from compiler.parser.parser import Parser
 
@@ -30,12 +30,10 @@ class StageIntegrationTests(unittest.TestCase):
 
     def test_parser_never_returns_a_partial_program_after_recovery(self):
         tokens = Lexer("class Broken { int x = ; } class Complete {}").scan_tokens()
-        with self.assertRaises(MiniJavaSyntaxError) as strict:
+        with self.assertRaises(SyntaxErrorGroup) as caught:
             Parser(tokens).parse_program()
-
-        tree, errors = Parser(tokens).parse_with_diagnostics()
-        self.assertIsNone(tree)
-        self.assertEqual([str(error) for error in errors], [str(strict.exception)])
+        self.assertEqual(len(caught.exception.errors), 1)
+        self.assertIn("expected expression but found ';'", str(caught.exception))
 
     def test_recovery_reports_errors_across_statements_members_and_classes(self):
         self.source.write_text(
@@ -91,6 +89,23 @@ class StageIntegrationTests(unittest.TestCase):
             "Syntax Error: expected expression but found ';' at line 4, column 9",
         ])
 
+    def test_invalid_statement_starter_is_consumed_without_losing_next_statement(self):
+        self.source.write_text(
+            "class A { void f() {\n"
+            "public int x = 1\n"
+            "x = ;\n"
+            "} }\n",
+            encoding="utf-8",
+        )
+        result = run_cli(self.source, "--parse")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(result.stderr.splitlines(), [
+            "Syntax Error: expected expression but found 'public' at line 2, column 1",
+            "Syntax Error: Expected ';' but found 'x' at line 3, column 1",
+            "Syntax Error: expected expression but found ';' at line 3, column 5",
+        ])
+
     def test_lexical_failure_stops_both_later_stages(self):
         source = ROOT / "tests/fixtures/errors/invalid_symbol.mj"
         for options in (("--parse",), ()):
@@ -110,7 +125,7 @@ class StageIntegrationTests(unittest.TestCase):
 
         analyzed = run_cli(source)
         self.assertEqual(analyzed.returncode, 1)
-        self.assertEqual(analyzed.stdout, parsed.stdout)
+        self.assertEqual(analyzed.stdout, "")
         errors = analyzed.stderr.splitlines()
         self.assertEqual(len(errors), 4)
         locations = ("3, column 19", "4, column 13", "5, column 9", "7, column 13")

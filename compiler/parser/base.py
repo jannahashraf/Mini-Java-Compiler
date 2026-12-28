@@ -30,6 +30,7 @@ class ParserBase:
     def __init__(self, tokens):
         self.tokens = list(tokens)
         self.position = 0
+        self.errors = []
 
     @property
     def current(self):
@@ -71,16 +72,26 @@ class ParserBase:
                 message = f"{message} but found {found}"
         raise MiniJavaSyntaxError(message, self.current.line, self.current.column)
 
+    def record_error(self, exc):
+        # A single truncated input can also leave multiple enclosing blocks open.
+        if self.is_at_end() and self.errors:
+            last = self.errors[-1]
+            if (last.line, last.column) == (exc.line, exc.column):
+                return last
+        self.errors.append(exc)
+        return exc
+
+    def recover(self, start_position=None, restart_tokens=SYNCHRONIZING_TYPES):
+        self.synchronize(start_position, restart_tokens)
+
     def synchronize(self, start_position=None, restart_tokens=SYNCHRONIZING_TYPES):
         """Skip the failed item without consuming its sibling or enclosing brace."""
-        if start_position is None and self.advance().type in SYNCHRONIZING_TYPES:
-            return
-
         brace_depth = 0
         while not self.is_at_end():
             if brace_depth == 0:
                 if self.match(TokenType.SEMICOLON) or self.check(TokenType.RCUR):
                     return
+                # A rule that rejected its first token must not retry that token.
                 if self.position != start_position and self.current.type in restart_tokens:
                     return
             # Inside a discarded method body, a local variable isn't a new field.

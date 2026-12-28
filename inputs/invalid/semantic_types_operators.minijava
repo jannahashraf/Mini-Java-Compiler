@@ -1,0 +1,24 @@
+class Student {
+    public static void main() {
+        int age = 20;
+        age = 85.5;
+        int badOperator = true + 1;
+        int badMultiply = 2 * "Ali";
+        if (!age) { }
+        while (age) { }
+        for (; age; ) { }
+        int incompatible = 1 < "Ali";
+    }
+
+    public static void badVoid() {
+        return 1;
+    }
+
+    public static int noReturn() {
+        int x = 1;
+    }
+
+    public static int badReturn() {
+        return "Ali";
+    }
+}
