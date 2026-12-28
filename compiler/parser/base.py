@@ -3,8 +3,10 @@ from compiler.tokens import TokenType
 
 SYNCHRONIZING_TYPES = {
     TokenType.SEMICOLON,
+    TokenType.LCUR,
     TokenType.RCUR,
     TokenType.IF,
+    TokenType.ELSE,
     TokenType.WHILE,
     TokenType.FOR,
     TokenType.RETURN,
@@ -15,8 +17,11 @@ SYNCHRONIZING_TYPES = {
     TokenType.STATIC,
     TokenType.VOID,
     TokenType.INT,
+    TokenType.FLOAT,
+    TokenType.CHAR,
     TokenType.BOOLEAN_TYPE,
     TokenType.STRING_TYPE,
+    TokenType.IDENTIFIER,
     TokenType.EOF,
 }
 
@@ -56,33 +61,42 @@ class ParserBase:
         if self.check(token_type):
             return self.advance()
         expected = description or token_type.value
-        raise MiniJavaSyntaxError(
-            f"Expected '{expected}' but found '{self.current.lexeme}'",
-            self.current.line,
-            self.current.column,
-        )
+        self.error(f"Expected '{expected}'")
 
     def error(self, message):
+        if message.lower().startswith("expected "):
+            if self.is_at_end():
+                message = message.removesuffix(" but found ''")
+            if " but found " not in message:
+                found = "end of input" if self.is_at_end() else repr(self.current.lexeme)
+                message = f"{message} but found {found}"
         raise MiniJavaSyntaxError(message, self.current.line, self.current.column)
 
     def record_error(self, exc):
+        # A single truncated input can also leave multiple enclosing blocks open.
+        if self.is_at_end() and self.errors:
+            last = self.errors[-1]
+            if (last.line, last.column) == (exc.line, exc.column):
+                return last
         self.errors.append(exc)
         return exc
 
-    def recover(self):
-        if self.is_at_end():
-            return
-        if self.current.type is TokenType.SEMICOLON:
-            self.advance()
-            return
-        if self.current.type in SYNCHRONIZING_TYPES:
-            return
-        self.synchronize()
+    def recover(self, start_position=None, restart_tokens=SYNCHRONIZING_TYPES):
+        self.synchronize(start_position, restart_tokens)
 
-    def synchronize(self):
+    def synchronize(self, start_position=None, restart_tokens=SYNCHRONIZING_TYPES):
+        """Skip the failed item without consuming its sibling or enclosing brace."""
+        brace_depth = 0
         while not self.is_at_end():
-            if self.current.type in SYNCHRONIZING_TYPES:
-                return
-            self.advance()
-            if self.previous.type in SYNCHRONIZING_TYPES:
-                return
+            if brace_depth == 0:
+                if self.match(TokenType.SEMICOLON) or self.check(TokenType.RCUR):
+                    return
+                # A rule that rejected its first token must not retry that token.
+                if self.position != start_position and self.current.type in restart_tokens:
+                    return
+            # Inside a discarded method body, a local variable isn't a new field.
+            token = self.advance()
+            if token.type is TokenType.LCUR:
+                brace_depth += 1
+            elif token.type is TokenType.RCUR:
+                brace_depth -= 1

@@ -71,11 +71,12 @@ class StatementParserMixin:
         """StmtList -> Statement StmtList | epsilon"""
         node = ParseTreeNode("StmtList")
         while not self.check(TokenType.RCUR) and not self.is_at_end():
+            start = self.position
             try:
                 node.add(self.parse_statement())
             except MiniJavaSyntaxError as exc:
                 self.record_error(exc)
-                self.recover()
+                self.recover(start)
         return node
 
     # ------------------------------------------------------------------

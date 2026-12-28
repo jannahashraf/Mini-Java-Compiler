@@ -28,7 +28,7 @@ def main(argv=None) -> int:
     try:
         with open(path, "r", encoding="utf-8") as handle:
             source = handle.read()
-    except OSError as exc:
+    except (OSError, UnicodeDecodeError) as exc:
         print(f"Error: cannot read '{path}': {exc}", file=sys.stderr)
         return 2
 
@@ -53,6 +53,7 @@ def main(argv=None) -> int:
         return 1
 
     if stage == "parse":
+        print("Syntax Analysis Successful.")
         print_tree(tree)
         return 0
 

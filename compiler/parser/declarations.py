@@ -19,6 +19,8 @@ TYPE_TOKENS = {
     TokenType.STRING_TYPE,
 }
 
+MEMBER_STARTS = MODIFIER_TOKENS | TYPE_TOKENS | {TokenType.VOID}
+
 
 class DeclarationParserMixin:
     def parse_program(self):
@@ -78,11 +80,12 @@ class DeclarationParserMixin:
                 )
                 self.advance()
                 continue
+            start = self.position
             try:
                 node.add(self.parse_member())
             except MiniJavaSyntaxError as exc:
                 self.record_error(exc)
-                self.recover()
+                self.recover(start, MEMBER_STARTS)
         return node
 
     def parse_member(self):
@@ -184,11 +187,7 @@ class DeclarationParserMixin:
         return node
 
     def _is_member_start(self):
-        return (
-            self.current.type in MODIFIER_TOKENS
-            or self.current.type in TYPE_TOKENS
-            or self.check(TokenType.VOID)
-        )
+        return self.current.type in MEMBER_STARTS
 
     def _is_type_start(self):
         return self.current.type in TYPE_TOKENS
